@@ -1,7 +1,7 @@
 "use strict";
-/* background */
-const $=s=>document.querySelector(s),KEY="ssp.v1";
-const SUBJ={Math:"#E4572E",Physics:"#2F7D6B",Literature:"#8E5BD6",CS:"#C99700",History:"#3B82C4"};
+/* ===== Helpers & state ===== */
+const $=s=>document.querySelector(s),KEY="ssp.v2";
+const SUBJ={DSA:"#E4572E",DBMS:"#2F7D6B",OS:"#8E5BD6",Networks:"#C99700",AI:"#3B82C4"};
 const PCOL={High:"#E4572E",Medium:"#E0A800",Low:"#2F7D6B"},PRANK={High:0,Medium:1,Low:2};
 const dk=d=>{d=new Date(d);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
 const esc=s=>s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -9,19 +9,19 @@ const H=36e5,D=24*H,now=()=>Date.now();
 let S,editId=null,fil={st:"all",su:"all",pr:"all"},metric="h",sel=6;
 function seed(){const n=now(),t=(h,o)=>({id:Math.random().toString(36).slice(2),done:false,due:new Date(n+h*H).toISOString().slice(0,16),...o});
  const log={},m=[40,0,95,60,120,75],dn=[2,0,3,2,4,3];for(let i=6;i>=1;i--)log[dk(n-i*D)]={min:m[6-i],done:dn[6-i]};
- return{theme:null,log,tasks:[t(-5,{title:"Problem set 7: integrals",subject:"Math",priority:"High"}),t(6,{title:"Lab report: pendulum motion",subject:"Physics",priority:"High"}),
- t(20,{title:"Read chapters 4–5 of Middlemarch",subject:"Literature",priority:"Medium"}),t(30,{title:"Implement binary search tree",subject:"CS",priority:"High"}),
- t(72,{title:"Essay outline: Industrial Revolution",subject:"History",priority:"Low"}),t(3,{title:"Review flashcards: kinematics",subject:"Physics",priority:"Low"})]}}
+ return{theme:null,log,tasks:[t(-5,{title:"Solve 10 problems on binary trees",subject:"DSA",priority:"High"}),t(6,{title:"Normalize the library schema to 3NF",subject:"DBMS",priority:"High"}),
+ t(20,{title:"Revise CPU scheduling algorithms",subject:"OS",priority:"Medium"}),t(30,{title:"Subnetting practice: IP addressing",subject:"Networks",priority:"High"}),
+ t(72,{title:"Read about neural network basics",subject:"AI",priority:"Low"}),t(3,{title:"Review SQL joins flashcards",subject:"DBMS",priority:"Low"})]}}
 try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 S=S||seed();const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const day=k=>S.log[k]||(S.log[k]={min:0,done:0});
 
-/* Theme */
+/* ===== Theme ===== */
 function theme(){const dark=S.theme?S.theme==="dark":matchMedia("(prefers-color-scheme:dark)").matches;
  document.documentElement.dataset.theme=dark?"dark":"light";$("#thl").textContent=dark?"Midnight Focus":"Warm Paper"}
 $("#th").onclick=()=>{S.theme=document.documentElement.dataset.theme==="dark"?"light":"dark";save();theme()};
 
-/* Tasks */
+/* ===== Tasks ===== */
 $("#su").innerHTML=Object.keys(SUBJ).map(s=>`<option>${s}</option>`).join("");
 $("#fs").innerHTML='<option value="all">All subjects</option>'+Object.keys(SUBJ).map(s=>`<option>${s}</option>`).join("");
 function cd(due){const ms=new Date(due)-now(),a=Math.abs(ms),d=Math.floor(a/D),h=Math.floor(a%D/H),m=Math.floor(a%H/6e4);
@@ -47,7 +47,7 @@ $("#ti").onkeydown=e=>{if(e.key==="Enter")$("#add").click()};
 $("#stf").onclick=e=>{if(!e.target.dataset.v)return;fil.st=e.target.dataset.v;[...$("#stf").children].forEach(b=>b.classList.toggle("on",b===e.target));renderList()};
 $("#fs").onchange=e=>{fil.su=e.target.value;renderList()};$("#fp").onchange=e=>{fil.pr=e.target.value;renderList()};
 
-/* Timer  */
+/*  Pomodoro */
 let mode=25,left=25*60,end=0,tick=null;const C=603.2;
 function drawTimer(){const m=String(Math.floor(left/60)).padStart(2,"0"),s=String(left%60).padStart(2,"0");$("#tm").textContent=m+":"+s;
  $("#bar").style.strokeDashoffset=C*(1-left/(mode*60));$("#bar").style.stroke=mode===5?"var(--ok)":"var(--acc)";$("#tl").textContent=mode===5?"Break":"Focus";
@@ -64,7 +64,7 @@ $("#go").onclick=()=>{if(tick){clearInterval(tick);tick=null;$("#go").textConten
  end=now()+left*1000;$("#go").textContent="Pause";tick=setInterval(()=>{left=Math.max(0,Math.round((end-now())/1000));drawTimer();if(!left)finish()},250)};
 $("#rs").onclick=()=>setMode(mode);$("#modes").onclick=e=>{if(e.target.dataset.m)setMode(+e.target.dataset.m)};
 
-/* Stats: streak, ring, quote, chart */
+/* ===== Stats: streak, ring, quote, chart ===== */
 const Q=[["Gentle nudge","A single page is still a start. Pick the smallest task and open it."],["Momentum builder","You’re rolling now. One more task and the day tips in your favour."],["Almost there","The finish line is in sight. Keep the pace steady."],["Victory lap","Everything done. Rest well, you earned it. 🎉"]];
 function renderStats(){const n=now(),k=dk(n),end=new Date();end.setHours(23,59,59,999);
  const rel=S.tasks.filter(t=>t.done?dk(t.doneAt)===k:new Date(t.due)<=end),dn=rel.filter(t=>t.done).length,p=rel.length?Math.round(dn/rel.length*100):0;
@@ -83,7 +83,7 @@ $("#ch").onclick=e=>{if(e.target.dataset.i){sel=+e.target.dataset.i;renderStats(
 $("#ch").onmouseover=e=>{if(e.target.dataset.i){const d=window._days[e.target.dataset.i];$("#tp").textContent=`${(d.m/60).toFixed(1)}h focus · ${d.t} tasks`}};
 $("#mt").onclick=e=>{if(!e.target.dataset.v)return;metric=e.target.dataset.v;[...$("#mt").children].forEach(b=>b.classList.toggle("on",b===e.target));renderStats()};
 
-/*Focus*/
+/* ===== Focus Zen Mode ===== */
 function zen(){const on=!document.body.classList.contains("zen-pre");
  if(on){document.body.classList.add("zen-pre");setTimeout(()=>document.body.classList.add("zen"),450);$("#zen").textContent="Exit Focus Mode"}
  else{document.body.classList.remove("zen");requestAnimationFrame(()=>document.body.classList.remove("zen-pre"));$("#zen").innerHTML='Enter Focus Mode <kbd style="opacity:.6">F</kbd>'}}
